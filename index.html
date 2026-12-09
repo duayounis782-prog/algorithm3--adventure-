@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نشاط 2:2:2 - محاكاة حل المشكلات والخوارزميات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --bg-color: #f0f9ff;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --water-color: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            max-width: 900px;
+            width: 100%;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            border: 3px solid #ffffff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px dashed #e2e8f0;
+            padding-bottom: 15px;
+        }
+
+        .header h1 {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .header p {
+            color: #475569;
+            font-size: 1.05rem;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .goal-badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: #b45309;
+            font-weight: 700;
+            padding: 6px 18px;
+            border-radius: 50px;
+            margin-top: 10px;
+            border: 1px solid #fcd34d;
+        }
+
+        /* شاشة التسجيل */
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-box {
+            max-width: 450px;
+            margin: 20px auto;
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus { border-color: var(--primary); }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-full { width: 100%; }
+        .btn-success { background: var(--secondary); }
+        .btn-success:hover { background: #059669; }
+        .btn-warning { background: var(--accent); color: #fff; }
+        .btn-warning:hover { background: #d97706; }
+        .btn-danger { background: #ef4444; }
+        .btn-danger:hover { background: #dc2626; }
+
+        /* منطقة اللعب */
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .game-layout { grid-template-columns: 1fr; }
+        }
+
+        .jugs-arena {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .jugs-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            width: 100%;
+            height: 260px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 6px solid #94a3b8;
+        }
+
+        .jug-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 45%;
+        }
+
+        .jug-label {
+            font-weight: 800;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #0f172a;
+        }
+
+        .jug {
+            width: 110px;
+            border: 4px solid #475569;
+            border-top: none;
+            border-radius: 0 0 18px 18px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+        }
+
+        .jug-5 { height: 200px; }
+        .jug-3 { height: 120px; }
+
+        .water {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 900;
+            font-size: 1.2rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .markings {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .mark {
+            border-top: 1px dashed rgba(71, 85, 105, 0.4);
+            width: 25%;
+            font-size: 0.7rem;
+            color: #64748b;
+            padding-right: 4px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .controls-grid button {
+            font-size: 0.9rem;
+            padding: 10px;
+        }
+
+        /* سجل الخطوات */
+        .steps-panel {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            height: 100%;
+        }
+
+        .steps-panel h3 {
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .steps-list {
+            list-style: none;
+            max-height: 250px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 12px;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+        }
+
+        .steps-list li {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-num {
+            background: var(--primary);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        /* مرحلة كتابة الخوارزمية */
+        .algo-box {
+            margin-top: 20px;
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            border-radius: 16px;
+            padding: 20px;
+            display: none;
+        }
+
+        .algo-box.active { display: block; animation: fadeIn 0.5s ease; }
+
+        textarea {
+            width: 100%;
+            height: 130px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #a7f3d0;
+            margin: 12px 0;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        /* الشهادة */
+        .certificate {
+            border: 10px double #0284c7;
+            padding: 40px 30px;
+            text-align: center;
+            background: radial-gradient(circle, #ffffff 60%, #f0f9ff 100%);
+            border-radius: 16px;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .cert-badge {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+        }
+
+        .cert-title {
+            font-size: 2.2rem;
+            color: #0284c7;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .cert-name {
+            font-size: 1.8rem;
+            color: #b45309;
+            font-weight: 900;
+            margin: 15px 0;
+            border-bottom: 2px solid #fcd34d;
+            display: inline-block;
+            padding: 0 30px 5px;
+        }
+
+        .cert-body {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #334155;
+            max-width: 650px;
+            margin: 0 auto 20px;
+        }
+
+        .cert-algo-preview {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: right;
+            max-width: 600px;
+            margin: 0 auto 25px;
+            font-size: 0.95rem;
+            white-space: pre-line;
+        }
+
+        .cert-footer {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #certificate-area, #certificate-area * { visibility: visible; }
+            #certificate-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: 8px double #0284c7 !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header no-print">
+        <h1>💧 نشاط ٢:٢:٢ — حل المشكلات (الخوارزميات)</h1>
+        <p>لدينا وعاءان: الأول سعته <strong>٣ لتر</strong> والآخر سعته <strong>٥ لتر</strong>. كيف يمكننا الحصول على <strong>٤ لتر</strong> من الماء دون أي زيادة أو نقصان؟</p>
+        <div class="goal-badge">🎯 الهدف المطلوب: 4 لتر في أحد الوعاءين</div>
+    </div>
+
+    <!-- الشاشة 1: إدخال بيانات الطالبة -->
+    <div id="screen-login" class="screen active">
+        <div class="login-box">
+            <h2 style="text-align:center; color:#0284c7; margin-bottom:15px;">أهلاً بكِ يا مبرمجة المستقبل 👩‍💻</h2>
+            <div class="form-group">
+                <label for="student-name">اسم الطالبة الثلاثي:</label>
+                <input type="text" id="student-name" placeholder="اكتبي اسمكِ الثلاثي هنا..." required>
+            </div>
+            <div class="form-group">
+                <label for="student-class">الصف والشعبة:</label>
+                <input type="text" id="student-class" placeholder="مثال: السادس - أ" required>
+            </div>
+            <button class="btn btn-full" onclick="startGame()">ابدئي التحدي الآن 🚀</button>
+        </div>
+    </div>
+
+    <!-- الشاشة 2: المحاكاة التفاعلية -->
+    <div id="screen-game" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; background:#f1f5f9; padding:10px 18px; border-radius:12px;">
+            <span>👩‍🎓 الطالبة: <strong id="display-name"></strong></span>
+            <span>🏫 الشعبة: <strong id="display-class"></strong></span>
+        </div>
+
+        <div class="game-layout">
+            <!-- منطقة الأوعية -->
+            <div class="jugs-arena">
+                <div class="jugs-row">
+                    <!-- وعاء 5 لتر -->
+                    <div class="jug-wrapper">
+                        <div class="jug-label">الوعاء الكبير (5 لتر)</div>
+                        <div class="jug jug-5">
+                            <div class="markings">
+                                <div class="mark">5L</div>
+                                <div class="mark">4L</div>
+                                <div class="mark">3L</div>
+                                <div class="mark">2L</div>
+                                <div class="mark">1L</div>
+                            </div>
+                            <div class="water" id="water-5" style="height: 0%;">0 لتر</div>
+                        </div>
+                    </div>
+
+                    <!-- وعاء 3 لتر -->
+                    <div class="jug-wrapper">
+                        <div class="jug-label">الوعاء الصغير (3 لتر)</div>
+                        <div class="jug jug-3">
+                            <div class="markings">
+                                <div class="mark">3L</div>
+                                <div class="mark">2L</div>
+                                <div class="mark">1L</div>
+                            </div>
+                            <div class="water" id="water-3" style="height: 0%;">0 لتر</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم -->
+                <div class="controls-grid">
+                    <button class="btn" onclick="fillJug(5)">🚰 ملء وعاء (5 لتر)</button>
+                    <button class="btn" onclick="fillJug(3)">🚰 ملء وعاء (3 لتر)</button>
+                    <button class="btn btn-warning" onclick="pour(5, 3)">⬅️ نقل من (5) إلى (3)</button>
+                    <button class="btn btn-warning" onclick="pour(3, 5)">➡️ نقل من (3) إلى (5)</button>
+                    <button class="btn btn-danger" onclick="emptyJug(5)">🗑️ إفراغ وعاء (5 لتر)</button>
+                    <button class="btn btn-danger" onclick="emptyJug(3)">🗑️ إفراغ وعاء (3 لتر)</button>
+                </div>
+            </div>
+
+            <!-- لوحة سجل الخطوات -->
+            <div class="steps-panel">
+                <h3>
+                    <span>📋 سجل خطواتكِ المنفذة</span>
+                    <button onclick="resetGame()" style="background:#e2e8f0; border:none; padding:4px 10px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:bold;">إعادة المحاولة 🔄</button>
+                </h3>
+                <ul class="steps-list" id="steps-list">
+                    <li style="color:#94a3b8; justify-content:center;">ابدئي بالضغط على الأزرار لتسجيل الخطوات...</li>
+                </ul>
+                <div style="font-size:0.9rem; color:#475569; background:#e0f2fe; padding:10px; border-radius:10px;">
+                    💡 <strong>تذكري:</strong> مجموعة الخطوات المتسلسلة والمرتبة لحل المشكلة تُسمى <strong>الخوارزمية</strong>.
+                </div>
+            </div>
+        </div>
+
+        <!-- صندوق كتابة الخوارزمية عند الفوز -->
+        <div id="algo-section" class="algo-box">
+            <h3 style="color:#065f46; font-size:1.3rem;">🎉 أحسنتِ! لقد حصلتِ على ٤ لتر من الماء بنجاح!</h3>
+            <p style="margin-top:8px; color:#047857; font-weight:600;">الآن، صِفي ما قمتِ به لحل المشكلة بخطوات مرتبة ومتسلسلة (اكتبي الخوارزمية بأسلوبكِ في المربع أدناه للحصول على شهادتكِ):</p>
+            <textarea id="student-algorithm" placeholder="1. املأ الوعاء...&#10;2. انقل الماء إلى..."></textarea>
+            <button class="btn btn-success btn-full" onclick="generateCertificate()">إصدار شهادة الإنجاز 🏆</button>
+        </div>
+    </div>
+
+    <!-- الشاشة 3: شهادة التقدير -->
+    <div id="screen-cert" class="screen">
+        <div id="certificate-area" class="certificate">
+            <div class="cert-badge">🏅</div>
+            <div class="cert-title">شهادة إتقان الخوارزميات</div>
+            <p style="color:#64748b; font-weight:700;">مادة التكنولوجيا والبرمجة — نشاط ٢:٢:٢ (حل المشكلات)</p>
+            
+            <div class="cert-name" id="cert-student-name">اسم الطالبة</div>
+            <p style="font-weight:700; color:#0284c7; margin-bottom:15px;">الصف والشعبة: <span id="cert-student-class"></span></p>
+            
+            <div class="cert-body">
+                تُمنح هذه الشهادة للطالبة المبدعة لنجاحها في حل تحدي <strong>قياس الـ ٤ لتر</strong> باستخدام التفكير المنطقي في (<strong id="cert-steps-count">0</strong>) خطوات، وصياغة الخوارزمية الخاصة بها بدقة وترتيب.
+            </div>
+
+            <div class="cert-algo-preview">
+                <strong style="color:#0284c7; display:block; margin-bottom:5px;">📝 الخوارزمية التي كتبتها الطالبة:</strong>
+                <span id="cert-algo-text"></span>
+            </div>
+
+            <div class="cert-footer">
+                <div>تاريخ الإنجاز: <span id="cert-date"></span></div>
+                <div>معلمة المادة 🌟</div>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:15px; margin-top:20px;" class="no-print">
+            <button class="btn btn-success btn-full" onclick="window.print()">🖨️ طباعة الشهادة / حفظ PDF</button>
+            <button class="btn btn-full" onclick="location.reload()">لعب مرة أخرى 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let jug5 = 0;
+    let jug3 = 0;
+    let steps = [];
+    let solved = false;
+    let studentName = "";
+    let studentClass = "";
+
+    function startGame() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        const classInput = document.getElementById('student-class').value.trim();
+
+        if (!nameInput || !classInput) {
+            alert("يرجى كتابة اسمكِ الثلاثي وشعبتكِ أولاً للمتابعة!");
+            return;
+        }
+
+        studentName = nameInput;
+        studentClass = classInput;
+
+        document.getElementById('display-name').textContent = studentName;
+        document.getElementById('display-class').textContent = studentClass;
+
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-game').classList.add('active');
+    }
+
+    function updateUI() {
+        const w5 = document.getElementById('water-5');
+        const w3 = document.getElementById('water-3');
+
+        w5.style.height = (jug5 / 5 * 100) + '%';
+        w5.textContent = jug5 + ' لتر';
+
+        w3.style.height = (jug3 / 3 * 100) + '%';
+        w3.textContent = jug3 + ' لتر';
+
+        const list = document.getElementById('steps-list');
+        if (steps.length === 0) {
+            list.innerHTML = '<li style="color:#94a3b8; justify-content:center;">ابدئي بالضغط على الأزرار لتسجيل الخطوات...</li>';
+        } else {
+            list.innerHTML = steps.map((step, index) => `
+                <li><span class="step-num">${index + 1}</span> <span>${step}</span></li>
+            `).join('');
+            list.scrollTop = list.scrollHeight;
+        }
+
+        // التحقق من الوصول للهدف (4 لتر في الوعاء الكبير)
+        if ((jug5 === 4 || jug3 === 4) && !solved) {
+            solved = true;
+            const algoBox = document.getElementById('algo-section');
+            algoBox.classList.add('active');
+            // تعبئة مقترحة لمساعدة الطالبة أو تركها تعدلها
+            document.getElementById('student-algorithm').value = steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
+            algoBox.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function addStep(description) {
+        if (solved) return;
+        steps.push(`${description} ← (الكبير: ${jug5} لتر | الصغير: ${jug3} لتر)`);
+        updateUI();
+    }
+
+    function fillJug(capacity) {
+        if (solved) return;
+        if (capacity === 5) {
+            if (jug5 === 5) return;
+            jug5 = 5;
+            addStep("ملء الوعاء الكبير (5 لتر) بالماء بالكامل");
+        } else {
+            if (jug3 === 3) return;
+            jug3 = 3;
+            addStep("ملء الوعاء الصغير (3 لتر) بالماء بالكامل");
+        }
+    }
+
+    function emptyJug(capacity) {
+        if (solved) return;
+        if (capacity === 5) {
+            if (jug5 === 0) return;
+            jug5 = 0;
+            addStep("إفراغ الوعاء الكبير (5 لتر) تماماً");
+        } else {
+            if (jug3 === 0) return;
+            jug3 = 0;
+            addStep("إفراغ الوعاء الصغير (3 لتر) تماماً");
+        }
+    }
+
+    function pour(from, to) {
+        if (solved) return;
+        if (from === 5 && to === 3) {
+            if (jug5 === 0 || jug3 === 3) return;
+            const spaceIn3 = 3 - jug3;
+            const transfer = Math.min(jug5, spaceIn3);
+            jug5 -= transfer;
+            jug3 += transfer;
+            addStep(`نقل ${transfer} لتر من الوعاء الكبير إلى الوعاء الصغير`);
+        } else if (from === 3 && to === 5) {
+            if (jug3 === 0 || jug5 === 5) return;
+            const spaceIn5 = 5 - jug5;
+            const transfer = Math.min(jug3, spaceIn5);
+            jug3 -= transfer;
+            jug5 += transfer;
+            addStep(`نقل ${transfer} لتر من الوعاء الصغير إلى الوعاء الكبير`);
+        }
+    }
+
+    function resetGame() {
+        jug5 = 0;
+        jug3 = 0;
+        steps = [];
+        solved = false;
+        document.getElementById('algo-section').classList.remove('active');
+        updateUI();
+    }
+
+    function generateCertificate() {
+        const algoText = document.getElementById('student-algorithm').value.trim();
+        if (algoText.length < 10) {
+            alert("يرجى كتابة خطوات الخوارزمية بوضوح قبل إصدار الشهادة!");
+            return;
+        }
+
+        document.getElementById('cert-student-name').textContent = studentName;
+        document.getElementById('cert-student-class').textContent = studentClass;
+        document.getElementById('cert-steps-count').textContent = steps.length;
+        document.getElementById('cert-algo-text').textContent = algoText;
+        
+        const today = new Date();
+        document.getElementById('cert-date').textContent = today.toLocaleDateString('ar-EG');
+
+        document.getElementById('screen-game').classList.remove('active');
+        document.getElementById('screen-cert').classList.add('active');
+    }
+</script>
+
+</body>
+</html>
